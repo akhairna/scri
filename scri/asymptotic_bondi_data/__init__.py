@@ -49,7 +49,7 @@ class AsymptoticBondiData:
             also the most wasteful, and very likely to be overkill.  The user should probably always
             use `max`.  (Unfortunately, this must remain an opt-in choice, to ensure that the user
             is aware of the situation.)
-        data_components: list[str] defaults to []
+        data_components: list[str] or tuple(str) defaults to []
             List of fields to be allocated in AsymptoticBondiData object.
             Must contain at least one field from
             ['psi4', 'psi3', 'psi2', 'psi1', 'psi0', 'sigma']
@@ -85,7 +85,7 @@ class AsymptoticBondiData:
         if unknown_components:
             raise ValueError(f"Unknown data components {list(unknown_components)}; Valid fields are {spin_dict.keys()}.")
 
-        self.data_components = data_components
+        self.data_components = tuple(data_components)
 
         n_times = self.n_times
         n_modes = self.n_modes
@@ -94,7 +94,7 @@ class AsymptoticBondiData:
         self._raw_data = np.zeros(shape, dtype=complex)
         self._field_index = {}
 
-        for index, field in enumerate(data_components):
+        for index, field in enumerate(self.data_components):
             setattr(self, f"_{field}",
                     ModesTS(self._raw_data[index], self.time, spin_weight=spin_dict[field]))
             self._field_index[field] = index
@@ -233,9 +233,8 @@ class AsymptoticBondiData:
             raise ValueError(f"Invalid key `{key}` of type `{type(key)}`.")
 
         new_times = self.time[key]
-        new_abd = type(self)(new_times, self.ell_max, data_components=self.data_components)
+        new_abd = type(self)(new_times, self.ell_max, data_components=self.data_components, multiplication_truncator=self._multiplication_truncator)
         new_abd.frameType = self.frameType
-        new_abd._multiplication_truncator = self._multiplication_truncator
 
         for i, field in enumerate(new_abd.data_components):
             sliced_data = getattr(self, field)[key]
@@ -246,17 +245,16 @@ class AsymptoticBondiData:
         return new_abd
 
     def copy(self):
-        import copy
-
-        new_abd = type(self)(self.t, self.ell_max, data_components=self.data_components)
-        state = copy.deepcopy(self.__dict__)
-        new_abd.__dict__.update(state)
+        new_abd = type(self)(self.t, self.ell_max, data_components=self.data_components, multiplication_truncator=self._multiplication_truncator)
+        new_abd._raw_data[:] = self._raw_data
+        new_abd.frameType = self.frameType
+        new_abd.frame = self.frame
         return new_abd
 
     def interpolate(self, new_times):
-        new_abd = type(self)(new_times, self.ell_max, data_components=self.data_components)
+        new_abd = type(self)(new_times, self.ell_max, data_components=self.data_components, multiplication_truncator=self._multiplication_truncator)
         new_abd.frameType = self.frameType
-        new_abd._multiplication_truncator = self._multiplication_truncator
+
         # interpolate waveform data
         for field in new_abd.data_components:
             interpolated_fields = getattr(self, field).interpolate(new_abd.t)
