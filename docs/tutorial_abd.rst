@@ -19,9 +19,9 @@ Creating an AsymptoticBondiData Object
 ======================================
 
 To create an ABD object, we first need to define the time series that all the
-waveform quantities share, the highest value of :math:`\ell` in the SWSH expansion,
-and how we will treat values of :math:`\ell` larger than ``ell_max`` during
-operations:
+waveform quantities share, the highest value of :math:`\ell` in the SWSH
+expansion, how we will treat values of :math:`\ell` larger than ``ell_max``
+during operations, and the list of data components to store in the ABD object:
 
 .. testsetup::
 
@@ -34,6 +34,7 @@ operations:
   ...     time = np.linspace(0,10,11),
   ...     ell_max = 8,
   ...     multiplication_truncator = max,
+  ...     data_components = ["psi0", "psi1", "psi2", "psi3", "psi4", "sigma"]
   ... )
 
 When multiplying two fields, the SWSH expansion of the product will require a higher
@@ -49,11 +50,17 @@ precision of numerical relativity (NR) waveforms it is often sufficient to set
 ``ell_max`` for each field. In this case, the product :math:`\sigma\Psi_4` will
 be represented by ``ell_max=8``.
 
+The ABD object can store any combination of the fields from
+:math:`(\Psi_4,\Psi_3, \Psi_2, \Psi_1, \Psi_0, \sigma)`. However, when we want
+to perform BMS transformations the stored data components will be validated to
+ensure that the required fields are present. For ex. if :math:`\Psi_2` is
+present in data components, all Weyl fields :math:`\Psi_{i>2}` must be present.
+
 Now that ``abd`` is set up, we can proceed to add some asymptotic data to it. The
 data should be a ``numpy.ndarray`` of shape ``(n_times, (ell_max + 1)**2)`` , where
 ``n_times`` is the size of the time array passed into the definition of ``abd`` above.
 This array must contain the coefficients of the SWSH modes starting from :math:`\ell=0`,
-even these modes are all zeros. The :math:`(\ell,m)` modes must also be in the following order:
+even when these modes are all zeros. The :math:`(\ell,m)` modes must also be in the following order:
 
 (0,0), (1,-1), (1,0), (1,1), (2,-2), (2,1), (2,0),...
 
