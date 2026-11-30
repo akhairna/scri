@@ -248,7 +248,7 @@ class AsymptoticBondiData:
         new_abd = type(self)(self.t, self.ell_max, data_components=self.data_components, multiplication_truncator=self._multiplication_truncator)
         new_abd._raw_data[:] = self._raw_data
         new_abd.frameType = self.frameType
-        new_abd.frame = self.frame
+        new_abd.frame = self.frame.copy()
         return new_abd
 
     def interpolate(self, new_times):

@@ -670,7 +670,7 @@ def time_translation(abd, t_0=0):
     of an abd object and then changing it's time variable does not change
     the time variable of the waveform variables.
     """
-    abd_prime = scri.asymptotic_bondi_data.AsymptoticBondiData(abd.t, abd.ell_max)
+    abd_prime = scri.asymptotic_bondi_data.AsymptoticBondiData(abd.t, abd.ell_max, data_components=abd.data_components)
 
     abd_prime.sigma = abd.sigma
     abd_prime.psi4 = abd.psi4

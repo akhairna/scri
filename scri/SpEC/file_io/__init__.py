@@ -765,7 +765,7 @@ def create_abd_from_h5(
     data_components = [field.lower() for field in WMs.keys()]
     if "h" in data_components:
         data_components[data_components.index("h")] = "sigma"
-    elif "Strain" in data_components:
+    elif "strain" in data_components:
         data_components[data_components.index("strain")] = "sigma"
 
     # Create an instance of AsymptoticBondiData
