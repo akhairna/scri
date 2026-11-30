@@ -290,7 +290,7 @@ class AsymptoticBondiData:
             if present:
                 missing = [f for f, p in zip(fields[i + 1 :], fields_present[i + 1 :]) if not p]
                 if missing:
-                    raise ValueError(f"{name} is present but higher-order Weyl scalars are missing: {missing}")
+                    raise ValueError(f"{name} is present but larger-index Weyl scalars are missing: {missing}")
 
     from .from_initial_values import from_initial_values
 
