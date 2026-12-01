@@ -236,6 +236,10 @@ class AsymptoticBondiData:
         new_abd = type(self)(new_times, self.ell_max, data_components=self.data_components, multiplication_truncator=self._multiplication_truncator)
         new_abd.frameType = self.frameType
 
+        #Copy over version_info
+        if hasattr(self, "version_info_update"):
+            new_abd.version_info_update = copy.deepcopy(self.version_info_update)
+
         for i, field in enumerate(new_abd.data_components):
             sliced_data = getattr(self, field)[key]
             setattr(new_abd, f"{field}", sliced_data)
@@ -245,10 +249,15 @@ class AsymptoticBondiData:
         return new_abd
 
     def copy(self):
+        import copy
         new_abd = type(self)(self.t, self.ell_max, data_components=self.data_components, multiplication_truncator=self._multiplication_truncator)
         new_abd._raw_data[:] = self._raw_data
         new_abd.frameType = self.frameType
         new_abd.frame = self.frame.copy()
+        #Copy over version_info
+        if hasattr(self, "version_info_update"):
+            new_abd.version_info_update = copy.deepcopy(self.version_info_update)
+
         return new_abd
 
     def interpolate(self, new_times):

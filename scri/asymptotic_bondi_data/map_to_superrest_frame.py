@@ -670,15 +670,7 @@ def time_translation(abd, t_0=0):
     of an abd object and then changing it's time variable does not change
     the time variable of the waveform variables.
     """
-    abd_prime = scri.asymptotic_bondi_data.AsymptoticBondiData(abd.t, abd.ell_max, data_components=abd.data_components)
-
-    abd_prime.sigma = abd.sigma
-    abd_prime.psi4 = abd.psi4
-    abd_prime.psi3 = abd.psi3
-    abd_prime.psi2 = abd.psi2
-    abd_prime.psi1 = abd.psi1
-    abd_prime.psi0 = abd.psi0
-
+    abd_prime = abd.copy()
     abd_prime.t -= t_0
 
     return abd_prime
@@ -686,32 +678,26 @@ def time_translation(abd, t_0=0):
 
 def rotation(abd, phi=0):
     """Rotate an abd object.
-
+    Only fields that are stored in the ABD object are rotated.
     This is faster than using abd.transform().
     """
     q = quaternion.from_rotation_vector(-phi * np.array([0, 0, 1]))
-
-    h = MT_to_WM(2.0 * abd.sigma.bar, False, scri.h)
-    Psi4 = MT_to_WM(0.5 * (-np.sqrt(2)) ** 4 * abd.psi4, False, scri.psi4)
-    Psi3 = MT_to_WM(0.5 * (-np.sqrt(2)) ** 3 * abd.psi3, False, scri.psi3)
-    Psi2 = MT_to_WM(0.5 * (-np.sqrt(2)) ** 2 * abd.psi2, False, scri.psi2)
-    Psi1 = MT_to_WM(0.5 * (-np.sqrt(2)) ** 1 * abd.psi1, False, scri.psi1)
-    Psi0 = MT_to_WM(0.5 * (-np.sqrt(2)) ** 0 * abd.psi0, False, scri.psi0)
-
-    h.rotate_physical_system(q)
-    Psi4.rotate_physical_system(q)
-    Psi3.rotate_physical_system(q)
-    Psi2.rotate_physical_system(q)
-    Psi1.rotate_physical_system(q)
-    Psi0.rotate_physical_system(q)
-
     abd_rot = abd.copy()
-    abd_rot.sigma = 0.5 * WM_to_MT(h).bar
-    abd_rot.psi4 = 2 * (-1.0 / np.sqrt(2)) ** 4 * WM_to_MT(Psi4)
-    abd_rot.psi3 = 2 * (-1.0 / np.sqrt(2)) ** 3 * WM_to_MT(Psi3)
-    abd_rot.psi2 = 2 * (-1.0 / np.sqrt(2)) ** 2 * WM_to_MT(Psi2)
-    abd_rot.psi1 = 2 * (-1.0 / np.sqrt(2)) ** 1 * WM_to_MT(Psi1)
-    abd_rot.psi0 = 2 * (-1.0 / np.sqrt(2)) ** 0 * WM_to_MT(Psi0)
+
+    data_type_dict = {"psi4": (4, scri.psi4), "psi3": (3, scri.psi3),
+    "psi2": (2, scri.psi2), "psi1": (1, scri.psi1), "psi0": (0, scri.psi0)}
+
+    if "sigma" in abd.data_components:
+        h = abd.h
+        h.rotate_physical_system(q)
+        abd_rot.sigma = 0.5 * WM_to_MT(h).bar
+
+    for field, (n, scri_data_type) in data_type_dict.items():
+        if name not in abd.data_components:
+            continue
+        wm = MT_to_WM(0.5 * (-np.sqrt(2)) ** n * getattr(abd, field), False, scri_data_type)
+        wm.rotate_physical_system(q)
+        setattr(abd_rot, field, 2 * (-1.0 / np.sqrt(2)) ** n * WM_to_MT(wm))
 
     return abd_rot
 

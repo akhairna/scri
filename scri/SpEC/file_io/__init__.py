@@ -763,6 +763,8 @@ def create_abd_from_h5(
         WMs[i].data = WMs[i].data[indices]
 
     data_components = [field.lower() for field in WMs.keys()]
+    # "h" or "strain" data component is mapped to the shear "sigma". The complex
+    # conjugate of the waveform modes data is taken below.
     if "h" in data_components:
         data_components[data_components.index("h")] = "sigma"
     elif "strain" in data_components:

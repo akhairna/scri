@@ -16,7 +16,7 @@ from sxs.waveforms.alignment import align2d
 
 from functools import partial
 
-from scri.asymptotic_bondi_data.map_to_superrest_frame import time_translation, rotation, MT_to_WM, WM_to_MT
+from scri.asymptotic_bondi_data.map_to_superrest_frame import time_translation, MT_to_WM, WM_to_MT#, rotation
 
 def rel_err_between_abds(abd1, abd2, t1, t2):
     t_array = abd1.t[np.argmin(abs(abd1.t - t1)) : np.argmin(abs(abd1.t - t2)) + 1]
