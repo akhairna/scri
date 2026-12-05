@@ -695,9 +695,9 @@ def rotation(abd, phi=0):
     for field, (n, scri_data_type) in data_type_dict.items():
         if name not in abd.data_components:
             continue
-        wm = MT_to_WM(0.5 * (-np.sqrt(2)) ** n * getattr(abd, field), False, scri_data_type)
+        wm = MT_to_WM(getattr(abd, field), False, scri_data_type)
         wm.rotate_physical_system(q)
-        setattr(abd_rot, field, 2 * (-1.0 / np.sqrt(2)) ** n * WM_to_MT(wm))
+        setattr(abd_rot, field, WM_to_MT(wm))
 
     return abd_rot
 
