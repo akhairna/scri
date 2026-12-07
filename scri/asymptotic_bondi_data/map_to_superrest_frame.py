@@ -684,15 +684,15 @@ def rotation(abd, phi=0):
     q = quaternion.from_rotation_vector(-phi * np.array([0, 0, 1]))
     abd_rot = abd.copy()
 
-    data_type_dict = {"psi4": (4, scri.psi4), "psi3": (3, scri.psi3),
-    "psi2": (2, scri.psi2), "psi1": (1, scri.psi1), "psi0": (0, scri.psi0)}
+    data_type_dict = {"psi4": scri.psi4, "psi3": scri.psi3,
+    "psi2": scri.psi2, "psi1": scri.psi1, "psi0": scri.psi0}
 
     if "sigma" in abd.data_components:
         h = abd.h
         h.rotate_physical_system(q)
         abd_rot.sigma = 0.5 * WM_to_MT(h).bar
 
-    for field, (n, scri_data_type) in data_type_dict.items():
+    for field, scri_data_type in data_type_dict.items():
         if field not in abd.data_components:
             continue
         wm = MT_to_WM(getattr(abd, field), False, scri_data_type)
