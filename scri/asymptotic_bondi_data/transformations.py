@@ -281,8 +281,6 @@ def transform(self, **kwargs):
     """
     from quaternion import rotate_vectors
     from scipy.interpolate import CubicSpline
-    import functools
-    from sxs import WaveformModes
 
     # Parse the input arguments, and define the basic parameters for this function
     (
