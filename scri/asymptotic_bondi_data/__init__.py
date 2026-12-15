@@ -314,6 +314,7 @@ class AsymptoticBondiData:
     )
 
     from .transformations import transform
+    from ..julia.transformations import juliatransform
     from .bms_charges import (
         mass_aspect,
         bondi_rest_mass,

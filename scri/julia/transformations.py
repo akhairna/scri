@@ -6,6 +6,7 @@ import juliacall
 
 Scri = juliacall.newmodule("Scri.jl")
 Scri.seval("using Scri")
+Scri.seval("using Quaternionic")
 
 transform_bang = Scri.seval("transform!")
 
@@ -78,10 +79,10 @@ def _process_transformation_kwargs(**kwargs):
     return supertranslation, frame_rotation, boost_velocity
 
 
-def transform(self, **kwargs):
+def juliatransform(self, **kwargs):
 
     # Parse the input arguments, and define the basic parameters for this function
-    frame_rotation, boost_velocity, supertranslation = _process_transformation_kwargs(self.ell_max, **kwargs)
+    frame_rotation, boost_velocity, supertranslation = _process_transformation_kwargs(**kwargs)
 
     v = Scri.quatvec(boost_velocity)
     R = Scri.rotor(frame_rotation)
