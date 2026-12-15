@@ -73,7 +73,7 @@ class AsymptoticBondiData:
         self._time = time.copy()
         self._ell_max = ell_max
         self._ell_min = 0
-        self._multiplication_truncator = multiplication_truncator
+        self.multiplication_truncator = multiplication_truncator
 
         spin_dict = {"psi0": 2, "psi1": 1, "psi2": 0,
         "psi3": -1, "psi4": -2, "sigma": 2}
@@ -234,7 +234,7 @@ class AsymptoticBondiData:
             raise ValueError(f"Invalid key `{key}` of type `{type(key)}`.")
 
         new_times = self.time[key]
-        new_abd = type(self)(new_times, self.ell_max, data_components=self.data_components, multiplication_truncator=self._multiplication_truncator)
+        new_abd = type(self)(new_times, self.ell_max, data_components=self.data_components, multiplication_truncator=self.multiplication_truncator)
         new_abd.frameType = self.frameType
 
         #Copy over version_info
@@ -250,7 +250,7 @@ class AsymptoticBondiData:
         return new_abd
 
     def copy(self):
-        new_abd = type(self)(self.t, self.ell_max, data_components=self.data_components, multiplication_truncator=self._multiplication_truncator)
+        new_abd = type(self)(self.t, self.ell_max, data_components=self.data_components, multiplication_truncator=self.multiplication_truncator)
         new_abd._raw_data[:] = self._raw_data
         new_abd.frameType = self.frameType
         new_abd.frame = self.frame.copy()
@@ -261,7 +261,7 @@ class AsymptoticBondiData:
         return new_abd
 
     def interpolate(self, new_times):
-        new_abd = type(self)(new_times, self.ell_max, data_components=self.data_components, multiplication_truncator=self._multiplication_truncator)
+        new_abd = type(self)(new_times, self.ell_max, data_components=self.data_components, multiplication_truncator=self.multiplication_truncator)
         new_abd.frameType = self.frameType
 
         # interpolate waveform data
